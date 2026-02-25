@@ -122,6 +122,11 @@
     "trailingComma": "es5",
     "useTabs": false
   },
+  "codegenConfig": {
+    "name": "RNOPS2Spec",
+    "type": "modules",
+    "jsSrcsDir": "src"
+  },
   "react-native-builder-bob": {
     "source": "src",
     "output": "lib",

@@ -6,27 +6,39 @@
 #import <jsi/jsi.h>
 
 @implementation OPS2
+
 RCT_EXPORT_MODULE()
 
 RCT_EXPORT_BLOCKING_SYNCHRONOUS_METHOD(install) {
   RCTBridge *bridge = [RCTBridge currentBridge];
-  RCTCxxBridge *cxxBridge = (RCTCxxBridge *)bridge;
-  if (cxxBridge == nil) {
-    return @false;
-  }
 
   using namespace facebook;
 
-  auto jsiRuntime = (jsi::Runtime *)cxxBridge.runtime;
+  jsi::Runtime *jsiRuntime = nullptr;
+  std::shared_ptr<react::CallInvoker> callInvoker = nullptr;
+
+  // Try bridgeless mode first (new architecture)
+  RCTCxxBridge *cxxBridge = (RCTCxxBridge *)bridge;
+  if (cxxBridge != nil && cxxBridge.runtime != nullptr) {
+    jsiRuntime = (jsi::Runtime *)cxxBridge.runtime;
+    callInvoker = bridge.jsCallInvoker;
+  }
+
   if (jsiRuntime == nil) {
     return @false;
   }
-  auto &runtime = *jsiRuntime;
-  auto callInvoker = bridge.jsCallInvoker;
 
-  ops2::install(runtime, callInvoker);
+  ops2::install(*jsiRuntime, callInvoker);
 
   return @true;
 }
+
+#ifdef RCT_NEW_ARCH_ENABLED
+- (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
+    (const facebook::react::ObjCTurboModule::InitParams &)params
+{
+  return std::make_shared<facebook::react::NativeOPS2SpecJSI>(params);
+}
+#endif
 
 @end

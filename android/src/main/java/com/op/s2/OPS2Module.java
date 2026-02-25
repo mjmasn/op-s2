@@ -3,12 +3,11 @@ package com.op.s2;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import com.facebook.react.bridge.ReactApplicationContext;
-import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.module.annotations.ReactModule;
 
 @ReactModule(name = OPS2Module.NAME)
-public class OPS2Module extends ReactContextBaseJavaModule {
+public class OPS2Module extends NativeOPS2Spec {
   public static final String NAME = "OPS2";
 
   private OPS2Bridge bridge;
@@ -24,6 +23,7 @@ public class OPS2Module extends ReactContextBaseJavaModule {
     return NAME;
   }
 
+  @Override
   @ReactMethod(isBlockingSynchronousMethod = true)
   public boolean install() {
     try {
